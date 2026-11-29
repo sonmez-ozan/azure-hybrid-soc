@@ -1,0 +1,9 @@
+# secrets and local-only files
+.env
+*.local.md
+*.key
+*.pem
+wireguard/*.conf
+!wireguard/*.example.conf
+credentials*
+*.zip
