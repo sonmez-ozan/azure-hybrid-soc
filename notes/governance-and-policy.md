@@ -11,7 +11,7 @@ My notes from setting up the subscription structure for this project.
 ## Policy
 
 - Azure for Students already had "Allowed resource deployment regions" at subscription level: West US 2, West US 3, South Central US, Mexico Central, Canada Central. Its "Assigned by" field is an ID, not a person, so it came with the subscription. Mine shows my account.
-- I assigned the built-in "Allowed locations" to `rg-hybrid-soc` with only East US first. With the subscription policy on top, no region could pass both. Recreated the resource group in Canada Central and assigned the policy again with Canada Central only.
+- I assigned the built-in "Allowed locations" to `rg-hybrid-soc` with only East US first. With the subscription policy on top, no region could pass both. Recreated the resource group in Canada Central and assigned the policy again with Canada Central only. In part 2 I changed it to West US 2, because Canada Central had no VM sizes for this subscription (see [network-and-tunnel.md](network-and-tunnel.md)).
 - Tests, storage account in `rg-hybrid-soc`:
   - West US 2: denied, `RequestDisallowedByPolicy`, naming my assignment.
   - East US: rejected at the Region field, from the subscription policy.
