@@ -59,7 +59,7 @@ My notes from part 2: building the Azure network, the VM, and the WireGuard link
   - the new AZURESOC interface (`opt5`) came with an old "Legacy to Victims" rule
   - LEGACY (`opt1`) had the old remote access WireGuard rule
 - Deleted both and changed the LEGACY rule's source from "LEGACY address" (pfSense itself) to "LEGACY subnets".
-- Still to check: WIN, VICTIMS and ATTACKER tabs for the same problem.
+- Checked WIN, VICTIMS and ATTACKER on January 1, 2027. WIN had the old laptop VPN rule, any to any. Replaced it.
 
 ## Agent and detection test
 
@@ -70,6 +70,6 @@ My notes from part 2: building the Azure network, the VM, and the WireGuard link
 
 ## Found along the way, for later
 
-- Kali, Ubuntu-Victim and the Suricata sniffing NIC all have DHCP leases on the management LAN (10.10.10.x) as well as their own zones. Attacker and victim machines should not reach the SIEM's network directly.
+- Kali, Ubuntu-Victim and the Suricata sniffing NIC all have DHCP leases on the management LAN (10.10.10.x) as well as their own zones. Attacker and victim machines should not reach the SIEM's network directly. Fixed on January 1, 2027, see part 2b in the [README](../README.md).
 - The laptop remote access tunnel (`tun_wg0`) lost its interface and rules in the migration and needs to be set up again.
 - Agent baseline for part 3: CIS Ubuntu 24.04 at 50%, 8 critical and 207 high vulnerabilities, mostly the `linux-azure` kernel package.
