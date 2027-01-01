@@ -10,6 +10,7 @@ The goal: an Azure VM reports back to the Wazuh server at home over a WireGuard 
 |---|---|---|
 | 1 | Subscription structure, resource group, Azure Policy | Done |
 | 2 | VNet, NSG, VM, WireGuard tunnel, Wazuh agent | Done |
+| 2b | Home side: zone isolation review | Done |
 | 3 | Defender for Cloud, Log Analytics, flow logs, VM hardening | Next |
 | 4 | Wazuh Azure module, attack simulation, detections | Planned |
 | 5 | Bicep, cost guardrails, write-up | Planned |
@@ -95,6 +96,28 @@ To test detection, I made eight SSH logins on the VM with users that don't exist
 ![Azure agent in Wazuh](screenshots/wazuh-azure-agent-overview.png)
 
 The agent page also gives part 3 a baseline: the CIS Ubuntu 24.04 benchmark scores 50%, and vulnerability detection reports 8 critical and 207 high findings, most of them in the `linux-azure` kernel package.
+
+## Part 2b: securing the home side
+
+The Azure VM reports to the Wazuh server at home, so that server has to be protected from the rest of the lab. Part 2 turned up old firewall rules on the wrong tabs and lab machines with addresses on the SIEM's network. Before moving on to part 3, I tested the isolation and fixed what failed.
+
+| Problem | Fix | Why |
+|---|---|---|
+| A leftover VPN rule gave the Windows zone access to everything | Replaced with rules for what Windows needs | Rules follow interface IDs, and the migration reused this one |
+| "Web to any" rules included the Wazuh dashboard | Agent ports allowed, the rest of management blocked | An attacker in the lab should not reach the logs and alerts |
+| Kali and Ubuntu also had a management address | Removed it on both machines | Their traffic went around pfSense, so no rule could stop it |
+| The Suricata capture interface had an address | Capture interface now has none | It only needs to listen |
+| Lab zones could reach my home router and the pfSense login page | Blocked in all three zones | Attack traffic stays inside the lab |
+
+The clearest proof is the same request to the Wazuh dashboard before and after. It answered with 302 at first, and now it times out while the agent port stays open:
+
+![Ubuntu and Kali before and after](screenshots/home-lab-dual-homed-hosts-before-after.png)
+
+Then I ran an SSH brute force from Kali to check that detection still works. Suricata raised the alert, and Wazuh blocked Kali after five failed logins:
+
+![Attack detected and blocked](screenshots/home-lab-attack-test-detected-and-blocked.png)
+
+Windows 11 also reports to Wazuh now. The full write-up, with each fix, the tools used and why, and all the screenshots, is in the infrastructure repo: [Segmentation Review](https://github.com/sonmez-ozan/soc-lab-infrastructure/blob/main/docs/07-segmentation-review.md).
 
 More screenshots are in [`screenshots/`](screenshots), my working notes are in [`notes/`](notes), and the tunnel config with placeholder keys is in [`wireguard/`](wireguard).
 
